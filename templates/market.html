@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Market & Schemes - Smart AI Farming Assistant{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Market Prices & Government Schemes</h1>
+    <p class="page-subtitle">Stay updated with current crop prices and government benefits</p>
+
+    <!-- Market Prices Section -->
+    <section class="market-section">
+        <h2 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            Current Market Prices
+        </h2>
+        <div class="market-prices">
+            <div class="price-card">
+                <div class="price-header">
+                    <h3>Today's Prices</h3>
+                    <span class="last-updated">Last updated: {{ "now"|date:"d M Y, h:i A" }}</span>
+                </div>
+                <div class="price-table">
+                    <div class="price-row header">
+                        <div class="crop-name">Crop</div>
+                        <div class="price">Price</div>
+                        <div class="change">Change</div>
+                    </div>
+                    {% for crop in market_prices %}
+                    <div class="price-row">
+                        <div class="crop-name">
+                            <i class="fas fa-seedling"></i>
+                            {{ crop.crop }}
+                        </div>
+                        <div class="price">{{ crop.price }}</div>
+                        <div class="change {% if crop.change|slice:':1' == '+' %}positive{% else %}negative{% endif %}">
+                            {{ crop.change }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Government Schemes Section -->
+    <section class="schemes-section">
+        <h2 class="section-title">
+            <i class="fas fa-hand-holding-heart"></i>
+            Government Schemes
+        </h2>
+        <div class="schemes-grid">
+            {% for scheme in schemes %}
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <h3>{{ scheme.title }}</h3>
+                    <span class="scheme-badge">Active</span>
+                </div>
+                <div class="scheme-content">
+                    <p class="scheme-description">{{ scheme.description }}</p>
+                    <div class="scheme-details">
+                        <div class="detail-item">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <strong>Eligibility:</strong>
+                                <span>{{ scheme.eligibility }}</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-gift"></i>
+                            <div>
+                                <strong>Benefits:</strong>
+                                <span>{{ scheme.benefits }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline">Learn More</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Additional Information -->
+    <section class="info-section">
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <h3>Helpline Numbers</h3>
+                <ul>
+                    <li>Kisan Call Center: 1800-180-1551</li>
+                    <li>PM-KISAN Helpline: 011-23381092</li>
+                    <li>Weather Helpline: 1800-180-1551</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h3>Useful Websites</h3>
+                <ul>
+                    <li><a href="https://pmkisan.gov.in" target="_blank">PM-KISAN Portal</a></li>
+                    <li><a href="https://agmarknet.gov.in" target="_blank">Agmarknet</a></li>
+                    <li><a href="https://mausam.imd.gov.in" target="_blank">Weather Updates</a></li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <h3>Important Dates</h3>
+                <ul>
+                    <li>PM-KISAN Installment: Every 4 months</li>
+                    <li>Soil Health Card: Valid for 3 years</li>
+                    <li>Crop Insurance: Apply before sowing</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Price Alert Section -->
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Price alert form
+document.querySelector('.alert-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const crop = this.querySelector('select[name="crop"]').value;
+    const targetPrice = this.querySelector('input[name="target_price"]').value;
+    
+    if (crop && targetPrice) {
+        alert(`Price alert set for ${crop} at ₹${targetPrice}/quintal. You will be notified when the price reaches this level.`);
+        this.reset();
+    }
+});
+
+// Animate price changes
+document.querySelectorAll('.change').forEach(change => {
+    if (change.classList.contains('positive')) {
+        change.style.animation = 'pulseGreen 2s ease-in-out';
+    } else if (change.classList.contains('negative')) {
+        change.style.animation = 'pulseRed 2s ease-in-out';
+    }
+});
+
+// Add click handlers for scheme cards
+document.querySelectorAll('.scheme-card').forEach(card => {
+    card.addEventListener('click', function() {
+        const title = this.querySelector('h3').textContent;
+        alert(`More information about ${title} will be available soon. Contact your local agriculture office for details.`);
+    });
+});
+</script>
+{% endblock %}

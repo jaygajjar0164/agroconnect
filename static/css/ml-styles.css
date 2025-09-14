@@ -1,0 +1,319 @@
+/* ML Prediction Styles */
+
+.form-section {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.form-section h3 {
+    color: var(--dark-green);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.4rem;
+    border-bottom: 2px solid var(--light-gray);
+    padding-bottom: 10px;
+}
+
+.form-description {
+    color: var(--gray);
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.form-help {
+    color: var(--gray);
+    font-size: 0.9rem;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+/* ML Prediction Results */
+.ml-prediction {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.main-prediction h4 {
+    color: var(--dark-green);
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.confidence-bar {
+    background: #e0e0e0;
+    height: 25px;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.confidence-fill {
+    background: linear-gradient(90deg, var(--success), var(--secondary-green));
+    height: 100%;
+    border-radius: 12px;
+    transition: width 0.5s ease;
+    position: relative;
+}
+
+.confidence-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Crop Cards with Confidence */
+.crop-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.crop-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.crop-card .crop-image {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.crop-card .crop-image i {
+    font-size: 3rem;
+    color: var(--primary-green);
+}
+
+.crop-card .crop-info h4 {
+    color: var(--dark-green);
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.crop-card .suitability {
+    text-align: center;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.crop-card .suitability.high {
+    background: #d4edda;
+    color: #155724;
+}
+
+.crop-card .suitability.medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.crop-card .suitability.low {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.confidence-bar-small {
+    background: #e0e0e0;
+    height: 15px;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.confidence-bar-small .confidence-fill {
+    background: linear-gradient(90deg, var(--success), var(--secondary-green));
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.5s ease;
+}
+
+.confidence-bar-small .confidence-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+/* Model Status */
+.model-status {
+    background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--success);
+}
+
+.model-status p {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--dark-green);
+}
+
+.model-status i {
+    color: var(--success);
+    width: 20px;
+}
+
+/* Enhanced Form Styling */
+.weather-form-section {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    margin-bottom: 40px;
+}
+
+.weather-form-section h2 {
+    color: var(--dark-green);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.8rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    color: var(--dark-green);
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 1rem;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+}
+
+/* Prediction Cards */
+.prediction-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.prediction-card h3 {
+    color: var(--dark-green);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    border-bottom: 2px solid var(--light-gray);
+    padding-bottom: 10px;
+}
+
+.prediction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.prediction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: var(--light-gray);
+    border-radius: 10px;
+}
+
+.prediction-label {
+    font-weight: bold;
+    color: var(--dark-green);
+}
+
+.prediction-value {
+    font-size: 1.1rem;
+    color: var(--primary-green);
+    font-weight: bold;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-section {
+        padding: 20px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .prediction-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .crops-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .main-prediction h4 {
+        font-size: 1.3rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .weather-form-section {
+        padding: 20px;
+    }
+    
+    .form-section h3 {
+        font-size: 1.2rem;
+    }
+    
+    .crop-card {
+        padding: 15px;
+    }
+    
+    .prediction-card {
+        padding: 20px;
+    }
+}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Smart AI Farming Assistant{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-wrapper">
+            <div class="hero-content">
+                <h1 class="hero-title">Smart AI Farming Assistant</h1>
+                <p class="hero-subtitle">Your intelligent farming companion for better crops, weather predictions, and expert guidance</p>
+                <div class="hero-buttons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'weather' %}" class="btn btn-primary">Get Started</a>
+                        <a href="{% url 'chatbot' %}" class="btn btn-secondary">Ask AI Assistant</a>
+                    {% else %}
+                        <a href="{% url 'signup' %}" class="btn btn-primary">Get Started</a>
+                        <a href="{% url 'login' %}" class="btn btn-secondary">Login to Continue</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="hero-image">
+                <i class="fas fa-seedling hero-icon"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">How We Help Farmers</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-cloud-rain"></i>
+                </div>
+                <h3>Weather Prediction</h3>
+                <p>Get accurate weather forecasts and rainfall predictions to plan your farming activities better.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <h3>Crop Recommendations</h3>
+                <p>AI-powered crop suggestions based on your soil type, weather conditions, and market trends.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Multi-language Support</h3>
+                <p>Chat with our AI assistant in Hindi, Gujarati, or English. Voice input supported!</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Market Prices</h3>
+                <p>Stay updated with current crop prices and government schemes to maximize your profits.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bug"></i>
+                </div>
+                <h3>Disease Detection</h3>
+                <p>Identify plant diseases and get treatment recommendations with natural remedies.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Community Forum</h3>
+                <p>Connect with fellow farmers, share knowledge, and learn from experienced growers.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Problem Statement Section -->
+<section class="problem-section">
+    <div class="container">
+        <h2 class="section-title">Problems We Solve</h2>
+        <div class="problems-grid">
+            <div class="problem-item">
+                <i class="fas fa-times-circle"></i>
+                <h3>Wrong Crop Selection</h3>
+                <p>Poor crop choices lead to crop failure and financial losses for farmers.</p>
+            </div>
+            <div class="problem-item">
+                <i class="fas fa-language"></i>
+                <h3>Language Barriers</h3>
+                <p>Many farmers can't read English or use complex apps, limiting their access to technology.</p>
+            </div>
+            <div class="problem-item">
+                <i class="fas fa-chart-bar"></i>
+                <h3>Market Information</h3>
+                <p>Farmers lack knowledge about changing market prices and government schemes.</p>
+            </div>
+            <div class="problem-item">
+                <i class="fas fa-leaf"></i>
+                <h3>Disease Identification</h3>
+                <p>Identifying crop diseases is difficult without expert help and proper guidance.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2>Ready to Transform Your Farming?</h2>
+        <p>Join thousands of farmers who are already using our AI assistant to improve their crop yields and profits.</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'weather' %}" class="btn btn-primary btn-large">Start Your Journey</a>
+        {% else %}
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-large">Start Your Journey</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

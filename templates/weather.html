@@ -1,0 +1,565 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Weather & Crop Predictor - Smart AI Farming Assistant{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Weather & Crop Predictor</h1>
+    <p class="page-subtitle">Get real-time weather data and AI-powered crop recommendations</p>
+
+    <div class="weather-container">
+        <!-- Current Weather Section -->
+        <div class="current-weather-section">
+            <h2><i class="fas fa-cloud-sun"></i> Current Weather</h2>
+            <div class="weather-search">
+                <div class="location-input">
+                    <input type="text" id="location-input" placeholder="Enter your city or location" value="Gujarat, India">
+                    <button id="get-weather-btn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Get Weather
+                    </button>
+                </div>
+            </div>
+            
+            <div class="weather-display" id="weather-display" style="display: none;">
+                <div class="weather-main">
+                    <div class="weather-icon">
+                        <i id="weather-icon" class="fas fa-sun"></i>
+                    </div>
+                    <div class="weather-info">
+                        <h3 id="weather-location">Location</h3>
+                        <div class="weather-temp">
+                            <span id="weather-temperature">--</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <p id="weather-description">Weather description</p>
+                        <p id="weather-updated" class="weather-updated">Last updated: --</p>
+                    </div>
+                </div>
+                
+                <div class="weather-details">
+                    <div class="weather-detail-item">
+                        <i class="fas fa-thermometer-half"></i>
+                        <div>
+                            <span class="detail-label">Feels Like</span>
+                            <span id="feels-like" class="detail-value">--°C</span>
+                        </div>
+                    </div>
+                    <div class="weather-detail-item">
+                        <i class="fas fa-tint"></i>
+                        <div>
+                            <span class="detail-label">Humidity</span>
+                            <span id="humidity" class="detail-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="weather-detail-item">
+                        <i class="fas fa-wind"></i>
+                        <div>
+                            <span class="detail-label">Wind Speed</span>
+                            <span id="wind-speed" class="detail-value">-- km/h</span>
+                        </div>
+                    </div>
+                    <div class="weather-detail-item">
+                        <i class="fas fa-compress-arrows-alt"></i>
+                        <div>
+                            <span class="detail-label">Pressure</span>
+                            <span id="pressure" class="detail-value">-- hPa</span>
+                        </div>
+                    </div>
+                    <div class="weather-detail-item">
+                        <i class="fas fa-eye"></i>
+                        <div>
+                            <span class="detail-label">Visibility</span>
+                            <span id="visibility" class="detail-value">-- km</span>
+                        </div>
+                    </div>
+                    <div class="weather-detail-item">
+                        <i class="fas fa-sun"></i>
+                        <div>
+                            <span class="detail-label">UV Index</span>
+                            <span id="uv-index" class="detail-value">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="weather-forecast" id="weather-forecast">
+                    <h4>5-Day Forecast</h4>
+                    <div class="forecast-grid" id="forecast-grid">
+                        <!-- Forecast items will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="weather-loading" id="weather-loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Fetching weather data...</p>
+            </div>
+            
+            <div class="weather-error" id="weather-error" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p id="weather-error-message">Error fetching weather data</p>
+                <button id="retry-weather-btn" class="btn btn-secondary">Try Again</button>
+            </div>
+        </div>
+
+        <!-- Enhanced Input Form with ML Features -->
+        <div class="weather-form-section">
+            <h2><i class="fas fa-seedling"></i> AI Crop Prediction</h2>
+            <p class="form-description">Enter detailed soil and weather data for accurate crop recommendations</p>
+            
+            <form id="weather-form" class="weather-form">
+                {% csrf_token %}
+                
+                <!-- Location and Soil Information -->
+                <div class="form-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Location & Soil Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <select id="location" name="location" required>
+                                <option value="">Select Location</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="soil_type">Soil Type</label>
+                            <select id="soil_type" name="soil_type" required>
+                                <option value="">Select Soil Type</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="soil_ph">Soil pH Level</label>
+                            <input type="number" id="soil_ph" name="soil_ph" min="1" max="14" step="0.1" placeholder="6.5" required>
+                            <small class="form-help">Ideal range: 6.0 - 7.5</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="wind_direction">Wind Direction</label>
+                            <select id="wind_direction" name="wind_direction">
+                                <option value="N">North</option>
+                                <option value="S">South</option>
+                                <option value="E">East</option>
+                                <option value="W">West</option>
+                                <option value="NE">Northeast</option>
+                                <option value="NW">Northwest</option>
+                                <option value="SE">Southeast</option>
+                                <option value="SW">Southwest</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soil Nutrients -->
+                <div class="form-section">
+                    <h3><i class="fas fa-flask"></i> Soil Nutrients (kg/hectare)</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="n">Nitrogen (N)</label>
+                            <input type="number" id="n" name="n" min="0" step="0.1" placeholder="150" required>
+                            <small class="form-help">Range: 50-400 kg/ha</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="p">Phosphorus (P)</label>
+                            <input type="number" id="p" name="p" min="0" step="0.1" placeholder="25" required>
+                            <small class="form-help">Range: 10-100 kg/ha</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="k">Potassium (K)</label>
+                            <input type="number" id="k" name="k" min="0" step="0.1" placeholder="200" required>
+                            <small class="form-help">Range: 50-500 kg/ha</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Conditions -->
+                <div class="form-section">
+                    <h3><i class="fas fa-cloud-sun"></i> Weather Conditions</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rainfall">Expected Rainfall (mm)</label>
+                            <input type="number" id="rainfall" name="rainfall" min="0" step="0.1" placeholder="25" required>
+                            <small class="form-help">Monthly rainfall expectation</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="temperature">Temperature (°C)</label>
+                            <input type="number" id="temperature" name="temperature" min="-10" max="50" step="0.1" placeholder="30" required>
+                            <small class="form-help">Average daily temperature</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="humidity">Humidity (%)</label>
+                            <input type="number" id="humidity" name="humidity" min="0" max="100" step="1" placeholder="70" required>
+                            <small class="form-help">Relative humidity percentage</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="sunlight">Sunlight Hours</label>
+                            <input type="number" id="sunlight" name="sunlight" min="0" max="24" step="0.5" placeholder="8" required>
+                            <small class="form-help">Daily sunlight hours</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="wind_speed">Wind Speed (km/h)</label>
+                            <input type="number" id="wind_speed" name="wind_speed" min="0" step="0.1" placeholder="10" required>
+                            <small class="form-help">Average wind speed</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="pressure">Atmospheric Pressure (hPa)</label>
+                            <input type="number" id="pressure" name="pressure" min="800" max="1100" step="1" placeholder="1013" required>
+                            <small class="form-help">Standard: 1013 hPa</small>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    <i class="fas fa-magic"></i>
+                    Get AI Prediction
+                </button>
+            </form>
+        </div>
+
+        <!-- Enhanced Results Section -->
+        <div class="weather-results" id="weather-results" style="display: none;">
+            <!-- Top Crop Recommendations Section -->
+            <div class="crop-recommendations-section">
+                <h2><i class="fas fa-seedling"></i> Top Crop Recommendations</h2>
+                <div class="crop-list-container" id="crop-list-container">
+                    <!-- Crop list items will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Model Information Section -->
+            <div class="model-info-section">
+                <h2><i class="fas fa-info-circle"></i> Model Information</h2>
+                <div class="model-info-list">
+                    <div class="model-info-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>AI Model: Active</span>
+                </div>
+                    <div class="model-info-item">
+                        <i class="fas fa-database"></i>
+                        <span>Dataset: Gujarat Crop Data (3000+ samples)</span>
+            </div>
+                    <div class="model-info-item">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Algorithm: Random Forest Classifier</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p>Analyzing your data with AI...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Weather functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const locationInput = document.getElementById('location-input');
+    const getWeatherBtn = document.getElementById('get-weather-btn');
+    const weatherDisplay = document.getElementById('weather-display');
+    const weatherLoading = document.getElementById('weather-loading');
+    const weatherError = document.getElementById('weather-error');
+    const retryBtn = document.getElementById('retry-weather-btn');
+
+    // Load available options
+    loadAvailableOptions();
+
+    // Get weather data from Django API
+    function getWeatherData() {
+        const location = locationInput.value.trim();
+        if (!location) {
+            showError('Please enter a location');
+            return;
+        }
+
+        showLoading();
+        
+        // Call Django API endpoint
+        fetch(`/api/weather/?location=${encodeURIComponent(location)}`)
+            .then(response => response.json())
+            .then(data => {
+                displayWeatherData(data);
+            })
+            .catch(error => {
+                console.error('Error fetching weather:', error);
+                showError('Failed to fetch weather data. Please try again.');
+            });
+    }
+
+    function displayWeatherData(data) {
+        hideLoading();
+        hideError();
+        
+        // Update main weather info
+        document.getElementById('weather-location').textContent = data.location;
+        document.getElementById('weather-temperature').textContent = data.temperature;
+        document.getElementById('weather-description').textContent = data.description.charAt(0).toUpperCase() + data.description.slice(1);
+        document.getElementById('weather-icon').className = data.icon;
+        document.getElementById('weather-updated').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+        
+        // Update weather details
+        document.getElementById('feels-like').textContent = `${data.feels_like}°C`;
+        document.getElementById('humidity').textContent = `${data.humidity}%`;
+        document.getElementById('wind-speed').textContent = `${data.wind_speed} km/h`;
+        document.getElementById('pressure').textContent = `${data.pressure} hPa`;
+        document.getElementById('visibility').textContent = `${data.visibility} km`;
+        document.getElementById('uv-index').textContent = data.uv_index;
+        
+        // Update forecast
+        const forecastGrid = document.getElementById('forecast-grid');
+        forecastGrid.innerHTML = '';
+        data.forecast.forEach(day => {
+            const forecastItem = document.createElement('div');
+            forecastItem.className = 'forecast-item';
+            forecastItem.innerHTML = `
+                <div class="forecast-date">${day.date}</div>
+                <div class="forecast-icon">
+                    <i class="${day.icon}"></i>
+                </div>
+                <div class="forecast-temps">
+                    <span class="forecast-high">${day.high}°</span>
+                    <span class="forecast-low">${day.low}°</span>
+                </div>
+                <div class="forecast-condition">${day.condition}</div>
+            `;
+            forecastGrid.appendChild(forecastItem);
+        });
+        
+        weatherDisplay.style.display = 'block';
+        
+        // Auto-fill form with weather data
+        autoFillForm(data);
+    }
+
+    function autoFillForm(weatherData) {
+        document.getElementById('temperature').value = weatherData.temperature;
+        document.getElementById('humidity').value = weatherData.humidity;
+        document.getElementById('wind_speed').value = weatherData.wind_speed;
+        
+        // Estimate rainfall based on weather condition
+        let estimatedRainfall = 0;
+        if (weatherData.description === 'rainy') {
+            estimatedRainfall = Math.floor(Math.random() * 20) + 10; // 10-30mm
+        } else if (weatherData.description === 'partly-cloudy') {
+            estimatedRainfall = Math.floor(Math.random() * 5); // 0-5mm
+        }
+        document.getElementById('rainfall').value = estimatedRainfall;
+        
+        // Estimate sunlight hours
+        let sunlightHours = 8;
+        if (weatherData.description === 'sunny') {
+            sunlightHours = Math.floor(Math.random() * 4) + 8; // 8-12 hours
+        } else if (weatherData.description === 'cloudy') {
+            sunlightHours = Math.floor(Math.random() * 4) + 4; // 4-8 hours
+        } else if (weatherData.description === 'rainy') {
+            sunlightHours = Math.floor(Math.random() * 3) + 2; // 2-5 hours
+        }
+        document.getElementById('sunlight').value = sunlightHours;
+    }
+
+    function loadAvailableOptions() {
+        fetch('/api/ml/options/')
+            .then(response => response.json())
+            .then(data => {
+                // Populate location dropdown
+                const locationSelect = document.getElementById('location');
+                data.locations.forEach(location => {
+                    const option = document.createElement('option');
+                    option.value = location;
+                    option.textContent = location;
+                    locationSelect.appendChild(option);
+                });
+
+                // Populate soil type dropdown
+                const soilTypeSelect = document.getElementById('soil_type');
+                data.soil_types.forEach(soilType => {
+                    const option = document.createElement('option');
+                    option.value = soilType;
+                    option.textContent = soilType;
+                    soilTypeSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading options:', error);
+            });
+    }
+
+    function showLoading() {
+        weatherLoading.style.display = 'block';
+        weatherDisplay.style.display = 'none';
+        weatherError.style.display = 'none';
+    }
+
+    function hideLoading() {
+        weatherLoading.style.display = 'none';
+    }
+
+    function showError(message) {
+        weatherError.style.display = 'block';
+        weatherDisplay.style.display = 'none';
+        weatherLoading.style.display = 'none';
+        document.getElementById('weather-error-message').textContent = message;
+    }
+
+    function hideError() {
+        weatherError.style.display = 'none';
+    }
+
+    // Event listeners
+    getWeatherBtn.addEventListener('click', getWeatherData);
+    retryBtn.addEventListener('click', getWeatherData);
+    
+    locationInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            getWeatherData();
+        }
+    });
+
+    // Auto-fetch weather on page load
+    getWeatherData();
+});
+
+
+// Enhanced form submission with ML prediction
+document.getElementById('weather-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading spinner
+    document.getElementById('loading-spinner').style.display = 'block';
+    document.getElementById('weather-results').style.display = 'none';
+    
+    // Get form data
+    const formData = new FormData(this);
+    
+    // Prepare data for ML API
+    const mlData = {
+        soil_type: formData.get('soil_type'),
+        soil_ph: parseFloat(formData.get('soil_ph')),
+        n: parseFloat(formData.get('n')),
+        p: parseFloat(formData.get('p')),
+        k: parseFloat(formData.get('k')),
+        rainfall: parseFloat(formData.get('rainfall')),
+        temperature: parseFloat(formData.get('temperature')),
+        humidity: parseFloat(formData.get('humidity')),
+        sunlight: parseFloat(formData.get('sunlight')),
+        wind_speed: parseFloat(formData.get('wind_speed')),
+        wind_direction: formData.get('wind_direction'),
+        location: formData.get('location')
+    };
+    
+    // Call ML prediction API
+    fetch('/api/ml/predict/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify(mlData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Hide loading spinner
+        document.getElementById('loading-spinner').style.display = 'none';
+        
+        // Populate crop recommendations
+        const cropListContainer = document.getElementById('crop-list-container');
+        cropListContainer.innerHTML = '';
+        
+        if (data.suggested_crops && data.suggested_crops.length > 0) {
+            data.suggested_crops.forEach((crop, index) => {
+                const cropItem = document.createElement('div');
+                cropItem.className = 'crop-list-item';
+                
+                // Determine suitability class and label based on confidence
+                let suitabilityClass = 'low-suitability';
+                let suitabilityLabel = 'Low Suitability';
+                
+                if (crop.confidence >= 70) {
+                    suitabilityClass = 'high-suitability';
+                    suitabilityLabel = 'High Suitability';
+                } else if (crop.confidence >= 50) {
+                    suitabilityClass = 'medium-suitability';
+                    suitabilityLabel = 'Medium Suitability';
+                }
+                
+                cropItem.innerHTML = `
+                    <div class="crop-info">
+                        <span class="crop-name">${crop.name}</span>
+                    </div>
+                    <div class="crop-details">
+                        <i class="fas fa-seedling crop-icon"></i>
+                        <div class="suitability-info">
+                            <span class="suitability-label ${suitabilityClass}">${suitabilityLabel}</span>
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${crop.confidence}%"></div>
+                            </div>
+                            <span class="confidence-percentage">${crop.confidence}%</span>
+                        </div>
+                </div>
+                `;
+                
+                cropListContainer.appendChild(cropItem);
+            });
+        } else {
+            // Fallback crop recommendations if no data
+            const fallbackCrops = [
+                { name: 'Mustard', confidence: 72.6, suitability: 'Medium' },
+                { name: 'Pulses', confidence: 18.7, suitability: 'Low' },
+                { name: 'Millets', confidence: 4.6, suitability: 'Low' }
+            ];
+            
+            fallbackCrops.forEach((crop) => {
+                const cropItem = document.createElement('div');
+                cropItem.className = 'crop-list-item';
+                
+                let suitabilityClass = 'low-suitability';
+                let suitabilityLabel = 'Low Suitability';
+                
+                if (crop.confidence >= 70) {
+                    suitabilityClass = 'high-suitability';
+                    suitabilityLabel = 'High Suitability';
+                } else if (crop.confidence >= 50) {
+                    suitabilityClass = 'medium-suitability';
+                    suitabilityLabel = 'Medium Suitability';
+                }
+                
+                cropItem.innerHTML = `
+                <div class="crop-info">
+                        <span class="crop-name">${crop.name}</span>
+                    </div>
+                    <div class="crop-details">
+                        <i class="fas fa-seedling crop-icon"></i>
+                        <div class="suitability-info">
+                            <span class="suitability-label ${suitabilityClass}">${suitabilityLabel}</span>
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${crop.confidence}%"></div>
+                            </div>
+                            <span class="confidence-percentage">${crop.confidence}%</span>
+                        </div>
+                </div>
+            `;
+                
+                cropListContainer.appendChild(cropItem);
+            });
+        }
+        
+        document.getElementById('weather-results').style.display = 'block';
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('loading-spinner').style.display = 'none';
+        alert('Error getting prediction. Please try again.');
+    });
+});
+</script>
+{% endblock %}

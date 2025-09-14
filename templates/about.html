@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Smart AI Farming Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-hero {
+        background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+    }
+    
+    .about-hero h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+    
+    .about-hero p {
+        font-size: 1.3rem;
+        opacity: 0.9;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .about-content {
+        padding: 80px 0;
+    }
+    
+    .about-section {
+        margin-bottom: 60px;
+    }
+    
+    .about-section h2 {
+        color: var(--dark-green);
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .about-section h3 {
+        color: var(--dark-green);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .about-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 40px;
+        margin-top: 40px;
+    }
+    
+    .about-card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .about-card:hover {
+        transform: translateY(-10px);
+    }
+    
+    .about-card i {
+        font-size: 3rem;
+        color: var(--primary-green);
+        margin-bottom: 20px;
+    }
+    
+    .about-card h4 {
+        color: var(--dark-green);
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+    }
+    
+    .about-card p {
+        color: var(--gray);
+        line-height: 1.6;
+    }
+    
+    .mission-vision {
+        background: var(--light-gray);
+        padding: 60px 0;
+        margin: 60px 0;
+    }
+    
+    .mission-vision .container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 40px;
+    }
+    
+    .mission-card, .vision-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .mission-card h3 {
+        color: var(--primary-green);
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    
+    .vision-card h3 {
+        color: var(--secondary-green);
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    
+    .contact-section {
+        background: linear-gradient(135deg, var(--light-yellow), var(--white));
+        padding: 80px 0;
+    }
+    
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 40px;
+        margin-top: 40px;
+    }
+    
+    .contact-card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .contact-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .contact-card i {
+        font-size: 2.5rem;
+        color: var(--primary-green);
+        margin-bottom: 20px;
+    }
+    
+    .contact-card h4 {
+        color: var(--dark-green);
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+    }
+    
+    .contact-card p {
+        color: var(--gray);
+        margin-bottom: 10px;
+    }
+    
+    .contact-card a {
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .contact-card a:hover {
+        text-decoration: underline;
+    }
+    
+    .team-section {
+        padding: 80px 0;
+        background: white;
+    }
+    
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+    }
+    
+    .team-card {
+        background: var(--light-gray);
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .team-avatar {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+    }
+    
+    .team-card h4 {
+        color: var(--dark-green);
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+    
+    .team-card p {
+        color: var(--gray);
+        font-style: italic;
+    }
+    
+    .stats-section {
+        background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+        color: white;
+        padding: 60px 0;
+        text-align: center;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        margin-top: 40px;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: block;
+        color: white;
+    }
+    
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    @media (max-width: 768px) {
+        .about-hero h1 {
+            font-size: 2.5rem;
+        }
+        
+        .about-hero p {
+            font-size: 1.1rem;
+        }
+        
+        .mission-vision .container {
+            grid-template-columns: 1fr;
+        }
+        
+        .about-section h2 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- About Hero Section -->
+<section class="about-hero">
+    <div class="container">
+        <h1>About Smart AI Farming Assistant</h1>
+        <p>Empowering farmers with cutting-edge AI technology to revolutionize agriculture and ensure sustainable farming practices for a better tomorrow.</p>
+    </div>
+</section>
+
+<!-- About Content -->
+<section class="about-content">
+    <div class="container">
+        <!-- Our Story -->
+        <div class="about-section">
+            <h2><i class="fas fa-seedling"></i> Our Story</h2>
+            <p style="font-size: 1.2rem; color: var(--gray); text-align: center; max-width: 800px; margin: 0 auto 40px; line-height: 1.8;">
+                Born from a passion for agriculture and technology, Smart AI Farming Assistant was created to bridge the gap between traditional farming and modern innovation. We believe that every farmer deserves access to intelligent tools that can help them make better decisions, increase yields, and build a sustainable future.
+            </p>
+        </div>
+
+        <!-- What We Do -->
+        <div class="about-section">
+            <h2><i class="fas fa-cogs"></i> What We Do</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <i class="fas fa-brain"></i>
+                    <h4>AI-Powered Insights</h4>
+                    <p>We use advanced artificial intelligence to analyze weather patterns, soil conditions, and market trends to provide personalized farming recommendations.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-language"></i>
+                    <h4>Multi-Language Support</h4>
+                    <p>Our platform supports Hindi, Gujarati, and English, making advanced farming technology accessible to farmers across India.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-users"></i>
+                    <h4>Community Building</h4>
+                    <p>We foster a community where farmers can share knowledge, experiences, and learn from each other's successes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mission & Vision -->
+<section class="mission-vision">
+    <div class="container">
+        <div class="mission-card">
+            <h3><i class="fas fa-bullseye"></i> Our Mission</h3>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--gray);">
+                To democratize access to advanced farming technology and AI-powered insights, enabling every farmer to make data-driven decisions that increase productivity, reduce costs, and promote sustainable agricultural practices.
+            </p>
+        </div>
+        <div class="vision-card">
+            <h3><i class="fas fa-eye"></i> Our Vision</h3>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--gray);">
+                To create a world where technology and traditional farming wisdom work hand in hand, ensuring food security, environmental sustainability, and economic prosperity for farming communities worldwide.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="stats-section">
+    <div class="container">
+        <h2 style="font-size: 2.5rem; margin-bottom: 20px;">Our Impact</h2>
+        <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 40px;">Transforming agriculture, one farmer at a time</p>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">10,000+</span>
+                <span class="stat-label">Active Farmers</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">50+</span>
+                <span class="stat-label">Crop Types Supported</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">95%</span>
+                <span class="stat-label">Accuracy Rate</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">AI Support</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="team-section">
+    <div class="container">
+        <div class="about-section">
+            <h2><i class="fas fa-users"></i> Our Team</h2>
+            <p style="text-align: center; color: var(--gray); font-size: 1.1rem; margin-bottom: 40px;">
+                Meet the passionate individuals behind Smart AI Farming Assistant
+            </p>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h4>Jency Desai</h4>
+                    <p>Chief Technology Officer</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h4>Aditi Chaturvedi</h4>
+                    <p>AI Research Lead</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h4>Utsav Savaliya</h4>
+                    <p>Agricultural Expert</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h4>Jay Gajjar</h4>
+                    <p>Full Stack Developer</p> 
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section">
+    <div class="container">
+        <div class="about-section">
+            <h2><i class="fas fa-envelope"></i> Get In Touch</h2>
+            <p style="text-align: center; color: var(--gray); font-size: 1.1rem; margin-bottom: 40px;">
+                Have questions or need support? We're here to help you succeed in your farming journey.
+            </p>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <i class="fas fa-phone"></i>
+                    <h4>Phone Support</h4>
+                    <p>+91-9876543210</p>
+                    <p>Mon-Fri: 9:00 AM - 6:00 PM</p>
+                    <p>Sat: 10:00 AM - 4:00 PM</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-envelope"></i>
+                    <h4>Email Support</h4>
+                    <p>support@farmingai.com</p>
+                    <p>info@farmingai.com</p>
+                    <p>Response within 24 hours</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h4>Office Address</h4>
+                    <p>Smart AI Farming Assistant</p>
+                    <p>Tech Park, Sector 5</p>
+                    <p>Noida, Delhi 122001</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

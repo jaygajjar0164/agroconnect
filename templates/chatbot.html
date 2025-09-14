@@ -1,0 +1,1012 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Chatbot - Smart AI Farming Assistant{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">AI Farming Assistant</h1>
+    <p class="page-subtitle">Ask me anything about farming in your preferred language</p>
+
+    <div class="chatbot-container">
+        <!-- Language Toggle -->
+        <div class="language-toggle">
+            <h3>Select Language:</h3>
+            <div class="language-buttons">
+                <button class="lang-btn active" data-lang="english">English</button>
+                <button class="lang-btn" data-lang="hindi">हिंदी</button>
+                <button class="lang-btn" data-lang="gujarati">ગુજરાતી</button>
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="chat-interface">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        <i class="fas fa-robot"></i>
+                        <p id="welcome-message">Hello! I am your farming assistant. How can I help you today? You can ask about crops, weather, diseases, or any farming-related questions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <form id="chat-form" class="chat-form">
+                    {% csrf_token %}
+                    <input type="hidden" id="current-language" name="language" value="english">
+                    <div class="input-group">
+                        <input type="text" id="message-input" name="message" placeholder="Type your question here..." required>
+                        <button type="button" id="voice-btn" class="voice-btn" title="Voice Input">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button type="submit" class="send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Disease Detection Section -->
+        <div class="disease-detection-section">
+            <h3 id="disease-detection-title">Disease Detection:</h3>
+            <div class="disease-upload-area">
+                <div class="upload-box" id="upload-box">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p id="upload-text">Upload plant image for disease detection</p>
+                    <input type="file" id="disease-image-input" accept="image/*" style="display: none;">
+                    <button type="button" id="upload-btn" class="upload-btn">Choose Image</button>
+                </div>
+                <div class="image-preview" id="image-preview" style="display: none;">
+                    <div class="uploaded-image-container">
+                        <h4 id="uploaded-image-title">Uploaded Plant Image:</h4>
+                        <div class="image-frame">
+                            <img id="preview-img" src="" alt="Plant Image">
+                        </div>
+                        <div class="image-actions">
+                            <button type="button" id="analyze-btn" class="analyze-btn">
+                                <i class="fas fa-search"></i> Analyze Disease
+                            </button>
+                            <button type="button" id="change-image-btn" class="change-image-btn">
+                                <i class="fas fa-edit"></i> Change Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Questions -->
+        <div class="quick-questions">
+            <h3 id="quick-questions-title">Quick Questions:</h3>
+            <div class="question-buttons">
+                <button class="quick-btn" data-question="What crops should I plant this season?" data-question-hindi="इस सीजन में मुझे कौन सी फसल लगानी चाहिए?" data-question-gujarati="આ સીઝનમાં મારે કઈ પાક લગાવવી જોઈએ?">Crop Selection</button>
+                <button class="quick-btn" data-question="How to identify plant diseases?" data-question-hindi="पौधों की बीमारियों की पहचान कैसे करें?" data-question-gujarati="છોડની બીમારીઓની ઓળખ કેવી રીતે કરવી?">Disease Help</button>
+                <button class="quick-btn" data-question="What is the best fertilizer for my soil?" data-question-hindi="मेरी मिट्टी के लिए सबसे अच्छा उर्वरक क्या है?" data-question-gujarati="મારી માટી માટે શ્રેષ્ઠ ખાતર શું છે?">Fertilizer Advice</button>
+                <button class="quick-btn" data-question="How to control pests naturally?" data-question-hindi="कीटों को प्राकृतिक रूप से कैसे नियंत्रित करें?" data-question-gujarati="કીટોને કુદરતી રીતે કેવી રીતે નિયંત્રિત કરવા?">Pest Control</button>
+                <button class="quick-btn" data-question="When is the best time to harvest?" data-question-hindi="फसल काटने का सबसे अच्छा समय कब है?" data-question-gujarati="પાક કાપવાનો શ્રેષ્ઠ સમય ક્યારે છે?">Harvest Timing</button>
+                <button class="quick-btn" data-question="How to improve soil health?" data-question-hindi="मिट्टी की सेहत कैसे सुधारें?" data-question-gujarati="માટીની સ્વાસ્થ્ય કેવી રીતે સુધારવું?">Soil Health</button>
+            </div>
+        </div>
+
+        <!-- AI Status Indicator -->
+        <div class="ai-status-indicator" id="ai-status-indicator">
+            <i class="fas fa-robot"></i>
+            <span id="ai-status-text">AI-Powered Farming Assistant</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.disease-detection-section {
+    margin: 20px 0;
+    padding: 25px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 15px;
+    border: 2px solid #28a745;
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.disease-detection-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #28a745, #20c997, #17a2b8, #6f42c1);
+    animation: topGlow 4s ease-in-out infinite;
+}
+
+@keyframes topGlow {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+.disease-detection-section h3 {
+    color: #28a745;
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    font-weight: 600;
+    text-align: center;
+}
+
+.disease-upload-area {
+    text-align: center;
+}
+
+.upload-box {
+    border: 3px dashed #28a745;
+    border-radius: 15px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fff9 100%);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-box:hover {
+    border-color: #218838;
+    background: #f8fff9;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.15);
+}
+
+.upload-box i {
+    font-size: 4em;
+    color: #28a745;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.upload-box p {
+    margin: 15px 0;
+    color: #666;
+    font-size: 1.1em;
+    font-weight: 500;
+}
+
+.upload-btn {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.upload-btn:hover {
+    background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.image-preview {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.uploaded-image-container {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fff9 100%);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(40, 167, 69, 0.15);
+    border: 2px solid #28a745;
+}
+
+.uploaded-image-container h4 {
+    color: #28a745;
+    margin-bottom: 20px;
+    font-size: 1.2em;
+    font-weight: 600;
+}
+
+.image-frame {
+    display: inline-block;
+    width: 300px;
+    height: 300px;
+    border: 4px solid #28a745;
+    border-radius: 20px;
+    padding: 10px;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.image-frame::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #28a745, #20c997, #17a2b8, #6f42c1);
+    border-radius: 15px;
+    z-index: -1;
+    animation: borderGlow 3s ease-in-out infinite;
+}
+
+@keyframes borderGlow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 15px;
+    display: block;
+}
+
+.image-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.change-image-btn {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+}
+
+.change-image-btn:hover {
+    background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+}
+
+.analyze-btn {
+    background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    margin-top: 15px;
+}
+
+.analyze-btn:hover {
+    background: linear-gradient(135deg, #c82333 0%, #d63384 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+}
+
+.analyze-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .disease-detection-section {
+        margin: 15px 0;
+        padding: 20px;
+    }
+    
+    .upload-box {
+        padding: 30px 15px;
+    }
+    
+    .upload-box i {
+        font-size: 3em;
+    }
+    
+    .image-frame {
+        width: 250px;
+        height: 250px;
+    }
+    
+    .uploaded-image-container {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .disease-detection-section {
+        margin: 10px 0;
+        padding: 15px;
+    }
+    
+    .upload-box {
+        padding: 25px 10px;
+    }
+    
+    .upload-box i {
+        font-size: 2.5em;
+    }
+    
+    .image-frame {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .uploaded-image-container {
+        padding: 15px;
+    }
+    
+    .image-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .upload-btn, .analyze-btn, .change-image-btn {
+        padding: 10px 20px;
+        font-size: 0.9em;
+    }
+}
+
+/* Chat Image Styles */
+.image-message {
+    margin: 15px 0;
+}
+
+.image-message-content {
+    margin-left: 10px;
+}
+
+.chat-image-container {
+    margin-top: 10px;
+    text-align: center;
+}
+
+.chat-image {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 10px;
+    border: 2px solid #28a745;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+    .chat-image {
+        max-width: 150px;
+        max-height: 150px;
+    }
+}
+
+@media (max-width: 480px) {
+    .chat-image {
+        max-width: 120px;
+        max-height: 120px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentLanguage = 'english';
+
+// Language toggle functionality
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const selectedLanguage = this.dataset.lang;
+        
+        // Store the selected language in localStorage
+        localStorage.setItem('selectedLanguage', selectedLanguage);
+        
+        // Refresh the page to load content in the new language
+        window.location.reload();
+    });
+});
+
+// Load saved language on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Always set English as default language
+    currentLanguage = 'english';
+    localStorage.setItem('selectedLanguage', 'english');
+    
+    // Update welcome message for current language
+    updateWelcomeMessage(currentLanguage);
+    
+    // Always set English button as active
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const englishBtn = document.querySelector(`[data-lang="english"]`);
+    if (englishBtn) {
+        englishBtn.classList.add('active');
+    }
+    
+    // Update hidden input to English
+    document.getElementById('current-language').value = 'english';
+    
+    const savedLanguage = localStorage.getItem('selectedLanguage');
+    if (savedLanguage && savedLanguage !== currentLanguage) {
+        currentLanguage = savedLanguage;
+        
+        // Update active language button
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        const activeBtn = document.querySelector(`[data-lang="${currentLanguage}"]`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
+        
+        // Update hidden input
+        document.getElementById('current-language').value = currentLanguage;
+        
+        // Update placeholder text based on language
+        const placeholder = {
+            'english': 'Type your question here...',
+            'hindi': 'अपना प्रश्न यहाँ टाइप करें...',
+            'gujarati': 'તમારો પ્રશ્ન અહીં ટાઇપ કરો...'
+        };
+        document.getElementById('message-input').placeholder = placeholder[currentLanguage];
+        
+        // Update quick questions title
+        const titleText = {
+            'english': 'Quick Questions:',
+            'hindi': 'त्वरित प्रश्न:',
+            'gujarati': 'ઝડપી પ્રશ્નો:'
+        };
+        document.getElementById('quick-questions-title').textContent = titleText[currentLanguage];
+        
+        // Update all language-dependent elements
+        updateWelcomeMessage(currentLanguage);
+        updateQuickQuestionsLanguage(currentLanguage);
+        updateAIStatusLanguage(currentLanguage);
+        updateDiseaseDetectionLanguage(currentLanguage);
+    } else {
+        // Set default English values when no saved language
+        document.getElementById('message-input').placeholder = 'Type your question here...';
+        document.getElementById('quick-questions-title').textContent = 'Quick Questions:';
+        
+        // Update all language-dependent elements to English
+        updateWelcomeMessage('english');
+        updateQuickQuestionsLanguage('english');
+        updateAIStatusLanguage('english');
+        updateDiseaseDetectionLanguage('english');
+        
+        // Reinitialize voice recognition with new language
+        if (voiceRecognition) {
+            voiceRecognition.lang = getLanguageCode(currentLanguage);
+        }
+    }
+});
+
+// Function to update welcome message based on language
+function updateWelcomeMessage(language) {
+    const welcomeMessages = {
+        'english': 'Hello! I am your farming assistant. How can I help you today? You can ask about crops, weather, diseases, or any farming-related questions.',
+        'hindi': 'नमस्ते! मैं आपका कृषि सहायक हूं। आज मैं आपकी कैसे मदद कर सकता हूं? आप फसलों, मौसम, रोगों या कृषि से संबंधित किसी भी प्रश्न के बारे में पूछ सकते हैं।',
+        'gujarati': 'નમસ્તે! હું તમારો ખેતી સહાયક છું. આજે હું તમારી કેવી રીતે મદદ કરી શકું? તમે પાક, હવામાન, રોગો અથવા ખેતી સંબંધિત કોઈપણ પ્રશ્નો પૂછી શકો છો.'
+    };
+    
+    const welcomeElement = document.getElementById('welcome-message');
+    if (welcomeElement) {
+        welcomeElement.textContent = welcomeMessages[language] || welcomeMessages['english'];
+    }
+}
+
+// Function to update quick questions based on language
+function updateQuickQuestionsLanguage(language) {
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+        const questionKey = `data-question-${language}`;
+        const question = btn.getAttribute(questionKey) || btn.getAttribute('data-question');
+        
+        // Update the data-question attribute to the current language
+        btn.setAttribute('data-question', question);
+        
+        // Update button text based on language
+        const buttonTexts = {
+            'english': {
+                'Crop Selection': 'Crop Selection',
+                'Disease Help': 'Disease Help',
+                'Fertilizer Advice': 'Fertilizer Advice',
+                'Pest Control': 'Pest Control',
+                'Harvest Timing': 'Harvest Timing',
+                'Soil Health': 'Soil Health'
+            },
+            'hindi': {
+                'Crop Selection': 'फसल चयन',
+                'Disease Help': 'रोग सहायता',
+                'Fertilizer Advice': 'उर्वरक सलाह',
+                'Pest Control': 'कीट नियंत्रण',
+                'Harvest Timing': 'फसल समय',
+                'Soil Health': 'मिट्टी स्वास्थ्य'
+            },
+            'gujarati': {
+                'Crop Selection': 'પાક પસંદગી',
+                'Disease Help': 'રોગ સહાયતા',
+                'Fertilizer Advice': 'ખાતર સલાહ',
+                'Pest Control': 'કીટ નિયંત્રણ',
+                'Harvest Timing': 'પાક સમય',
+                'Soil Health': 'માટી સ્વાસ્થ્ય'
+            }
+        };
+        
+        const currentText = btn.textContent.trim();
+        const newText = buttonTexts[language][currentText] || currentText;
+        btn.textContent = newText;
+    });
+}
+
+// Function to update AI status indicator based on language
+function updateAIStatusLanguage(language) {
+    const aiStatusTexts = {
+        'english': 'AI-Powered Farming Assistant',
+        'hindi': 'AI-संचालित कृषि सहायक',
+        'gujarati': 'AI-સંચાલિત ખેતી સહાયક'
+    };
+    
+    document.getElementById('ai-status-text').textContent = aiStatusTexts[language];
+}
+
+// Function to update disease detection section based on language
+function updateDiseaseDetectionLanguage(language) {
+    const diseaseTexts = {
+        'english': {
+            'title': 'Disease Detection:',
+            'upload_text': 'Upload plant image for disease detection',
+            'upload_btn': 'Choose Image',
+            'analyze_btn': '<i class="fas fa-search"></i> Analyze Disease',
+            'uploaded_title': 'Uploaded Plant Image:',
+            'change_btn': '<i class="fas fa-edit"></i> Change Image'
+        },
+        'hindi': {
+            'title': 'रोग पहचान:',
+            'upload_text': 'रोग पहचान के लिए पौधे की छवि अपलोड करें',
+            'upload_btn': 'छवि चुनें',
+            'analyze_btn': '<i class="fas fa-search"></i> रोग का विश्लेषण करें',
+            'uploaded_title': 'अपलोड की गई पौधे की छवि:',
+            'change_btn': '<i class="fas fa-edit"></i> छवि बदलें'
+        },
+        'gujarati': {
+            'title': 'રોગ ઓળખ:',
+            'upload_text': 'રોગ ઓળખ માટે છોડની છબી અપલોડ કરો',
+            'upload_btn': 'છબી પસંદ કરો',
+            'analyze_btn': '<i class="fas fa-search"></i> રોગનું વિશ્લેષણ કરો',
+            'uploaded_title': 'અપલોડ કરેલ છોડની છબી:',
+            'change_btn': '<i class="fas fa-edit"></i> છબી બદલો'
+        }
+    };
+    
+    const texts = diseaseTexts[language];
+    document.getElementById('disease-detection-title').textContent = texts.title;
+    document.getElementById('upload-text').textContent = texts.upload_text;
+    document.getElementById('upload-btn').textContent = texts.upload_btn;
+    document.getElementById('analyze-btn').innerHTML = texts.analyze_btn;
+    
+    // Update elements that might exist
+    const uploadedTitle = document.getElementById('uploaded-image-title');
+    const changeBtn = document.getElementById('change-image-btn');
+    if (uploadedTitle) uploadedTitle.textContent = texts.uploaded_title;
+    if (changeBtn) changeBtn.innerHTML = texts.change_btn;
+}
+
+// Chat form submission
+document.getElementById('chat-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const messageInput = document.getElementById('message-input');
+    const message = messageInput.value.trim();
+    
+    console.log('Form submitted with message:', message);
+    
+    if (message) {
+        // Add user message to chat
+        addMessage(message, 'user');
+        
+        // Clear input
+        messageInput.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Create form data manually to ensure message is included
+        const formData = new FormData();
+        formData.append('message', message);
+        formData.append('language', document.getElementById('current-language').value);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        console.log('Sending form data:', {
+            message: message,
+            language: document.getElementById('current-language').value
+        });
+        
+        fetch('{% url "chatbot" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTypingIndicator();
+            addMessage(data.response, 'bot');
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+        });
+    } else {
+        console.log('No message to send');
+    }
+});
+
+// Quick question buttons - Single event listener
+let quickQuestionHandlers = new Set();
+
+document.addEventListener('DOMContentLoaded', function() {
+document.querySelectorAll('.quick-btn').forEach(btn => {
+        // Only add event listener once
+        if (!quickQuestionHandlers.has(btn)) {
+            quickQuestionHandlers.add(btn);
+            
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+        const question = this.dataset.question;
+                console.log('Quick question clicked:', question);
+                
+                // Prevent multiple clicks
+                if (this.disabled) return;
+                this.disabled = true;
+                
+                // Add user message to chat
+                addMessage(question, 'user');
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Send directly to AI
+                const formData = new FormData();
+                formData.append('message', question);
+                formData.append('language', document.getElementById('current-language').value);
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+                
+                console.log('Sending quick question to AI...');
+                
+                fetch('{% url "chatbot" %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    hideTypingIndicator();
+                    addMessage(data.response, 'bot');
+                    console.log('Quick question response received');
+                })
+                .catch(error => {
+                    hideTypingIndicator();
+                    addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                    console.error('Quick question error:', error);
+                })
+                .finally(() => {
+                    // Re-enable button after request completes
+                    this.disabled = false;
+                });
+            });
+        }
+    });
+});
+
+// Real voice input functionality
+let voiceRecognition = null;
+let isListening = false;
+
+function initializeVoiceRecognition() {
+    // Check if browser supports speech recognition
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        addMessage('Voice input is not supported in your browser. Please use Chrome or Edge.', 'bot');
+        return false;
+    }
+    
+    // Create speech recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    voiceRecognition = new SpeechRecognition();
+    
+    // Configure recognition
+    voiceRecognition.continuous = false;
+    voiceRecognition.interimResults = false;
+    voiceRecognition.lang = getLanguageCode(currentLanguage);
+    
+    // Event handlers
+    voiceRecognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        console.log('Voice input:', transcript);
+        
+        const messageInput = document.getElementById('message-input');
+        const voiceBtn = document.getElementById('voice-btn');
+        
+        // Set the transcript in the input
+        messageInput.value = transcript;
+        
+        // Add user message to chat
+        addMessage(transcript, 'user');
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Send to AI
+        const formData = new FormData();
+        formData.append('message', transcript);
+        formData.append('language', currentLanguage);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        fetch('{% url "chatbot" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTypingIndicator();
+            addMessage(data.response, 'bot');
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+        });
+        
+        // Clear input
+        messageInput.value = '';
+        
+        // Reset button
+        resetVoiceButton();
+    };
+    
+    voiceRecognition.onerror = function(event) {
+        console.log('Speech recognition error:', event.error);
+        addMessage('Voice recognition error. Please try again.', 'bot');
+        resetVoiceButton();
+    };
+    
+    voiceRecognition.onend = function() {
+        resetVoiceButton();
+    };
+    
+    return true;
+}
+
+function resetVoiceButton() {
+    const voiceBtn = document.getElementById('voice-btn');
+    voiceBtn.style.background = '';
+    voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    voiceBtn.title = 'Voice Input';
+    isListening = false;
+}
+
+function startVoiceRecognition() {
+    if (!voiceRecognition) {
+        if (!initializeVoiceRecognition()) {
+            return;
+        }
+    }
+    
+    const voiceBtn = document.getElementById('voice-btn');
+    
+    if (isListening) {
+        // Stop listening
+        voiceRecognition.stop();
+        resetVoiceButton();
+        return;
+    }
+    
+    // Update language for recognition
+    voiceRecognition.lang = getLanguageCode(currentLanguage);
+    
+    // Visual feedback
+    voiceBtn.style.background = '#4CAF50';
+    voiceBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+    voiceBtn.title = 'Listening... Click to stop';
+    isListening = true;
+    
+    // Start listening
+    try {
+        voiceRecognition.start();
+    } catch (error) {
+        console.log('Voice recognition start error:', error);
+        resetVoiceButton();
+    }
+}
+
+// Voice button event listener
+document.getElementById('voice-btn').addEventListener('click', startVoiceRecognition);
+
+// Helper function to get language code for speech recognition
+function getLanguageCode(language) {
+    const languageCodes = {
+        'english': 'en-US',
+        'hindi': 'hi-IN',
+        'gujarati': 'gu-IN'
+    };
+    return languageCodes[language] || 'en-US';
+}
+
+// Add message to chat
+function addMessage(text, sender) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message`;
+    
+    const icon = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
+    messageDiv.innerHTML = `
+        <div class="message-content">
+            <i class="${icon}"></i>
+            <p>${text}</p>
+        </div>
+    `;
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Add image message to chat
+function addImageMessage(filename, imageData) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message user-message image-message';
+    
+    messageDiv.innerHTML = `
+        <div class="message-content">
+            <i class="fas fa-user"></i>
+            <div class="image-message-content">
+                <p><strong>Uploaded Image:</strong> ${filename}</p>
+                <div class="chat-image-container">
+                    <img src="${imageData}" alt="Uploaded Plant Image" class="chat-image">
+                </div>
+            </div>
+        </div>
+    `;
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Show typing indicator
+function showTypingIndicator() {
+    const chatMessages = document.getElementById('chat-messages');
+    
+    // Remove any existing typing indicator first
+    const existingIndicator = document.getElementById('typing-indicator');
+    if (existingIndicator) {
+        existingIndicator.remove();
+    }
+    
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot-message typing-indicator';
+    typingDiv.id = 'typing-indicator';
+    typingDiv.innerHTML = `
+        <div class="message-content">
+            <i class="fas fa-robot"></i>
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    `;
+    
+    // Add typing indicator at the end
+    chatMessages.appendChild(typingDiv);
+    
+    // Scroll to bottom to show the typing indicator
+    setTimeout(() => {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    }, 100);
+}
+
+// Hide typing indicator
+function hideTypingIndicator() {
+    const typingIndicator = document.getElementById('typing-indicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+// AI Status indicator
+document.getElementById('ai-status-indicator').style.display = 'block';
+
+// Disease Detection Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadBtn = document.getElementById('upload-btn');
+    const diseaseImageInput = document.getElementById('disease-image-input');
+    const uploadBox = document.getElementById('upload-box');
+    const imagePreview = document.getElementById('image-preview');
+    const previewImg = document.getElementById('preview-img');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    
+    // Upload button click
+    uploadBtn.addEventListener('click', function() {
+        diseaseImageInput.click();
+    });
+    
+    // File input change
+    diseaseImageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                uploadBox.style.display = 'none';
+                imagePreview.style.display = 'block';
+                
+                // Add uploaded image message to chat
+                addImageMessage(file.name, e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Change image button
+    const changeImageBtn = document.getElementById('change-image-btn');
+    changeImageBtn.addEventListener('click', function() {
+        diseaseImageInput.click();
+    });
+    
+    // Analyze button click
+    analyzeBtn.addEventListener('click', function() {
+        const file = diseaseImageInput.files[0];
+        if (!file) return;
+        
+        // Add user message first
+        addMessage('Analyzing plant image for disease detection...', 'user');
+        
+        // Show typing indicator after a short delay
+setTimeout(() => {
+            showTypingIndicator();
+        }, 300);
+        
+        // Create form data
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('language', currentLanguage);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        // Send to backend
+        fetch('{% url "disease_detection" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTypingIndicator();
+            addMessage(data.response, 'bot');
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            addMessage('Sorry, I encountered an error analyzing the image. Please try again.', 'bot');
+            console.error('Disease detection error:', error);
+        });
+    });
+});
+</script>
+{% endblock %}

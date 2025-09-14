@@ -1,0 +1,601 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Community Forum - Smart AI Farming Assistant{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Community Forum</h1>
+    <p class="page-subtitle">Connect with fellow farmers and share your knowledge</p>
+
+    <!-- Ask Question Section -->
+    <section class="ask-question-section">
+        <div class="ask-question-card">
+            <h2><i class="fas fa-question-circle"></i> Ask a Question</h2>
+            <form id="question-form" class="question-form" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="question-input">Your Question:</label>
+                    <textarea id="question-input" name="question" placeholder="Share your farming question or experience..." rows="4" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Post Question
+                    </button>
+                    <span class="char-count">0/500 characters</span>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Community Questions -->
+    <section class="community-questions">
+        <h2 class="section-title">
+            <i class="fas fa-comments"></i>
+            Community Discussions
+        </h2>
+        
+        <div class="questions-grid" id="questions-grid">
+            {% for qa in sample_questions %}
+            <div class="question-card {% if qa.is_featured %}featured{% endif %}">
+                <div class="question-header">
+                    <div class="question-meta">
+                        <span class="question-author">
+                            <i class="fas fa-user"></i>
+                            {{ qa.author }}
+                        </span>
+                        <span class="question-time">{{ qa.created_at|timesince }} ago</span>
+                        {% if qa.is_featured %}
+                        <span class="featured-badge">
+                            <i class="fas fa-star"></i> Featured
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="question-content">
+                    <h3 class="question-title">{{ qa.question }}</h3>
+                    {% if qa.replies %}
+                        <div class="question-answer">
+                            <p><strong>Community Response:</strong></p>
+                            <div class="answer-replies" id="answer-replies-{{ qa.id }}" style="display: none;">
+                                {% for reply in qa.replies|slice:":2" %}
+                                <div class="answer-reply">
+                                    <p><em>"{{ reply.reply|truncatewords:20 }}"</em> - {{ reply.author }}</p>
+                                </div>
+                                {% endfor %}
+                                {% if qa.replies_count > 2 %}
+                                <p class="more-replies">... and {{ qa.replies_count|add:"-2" }} more replies below</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="question-answer">{{ qa.answer|default:"No answer yet" }}</p>
+                    {% endif %}
+                </div>
+                <div class="question-footer">
+                    <div class="question-stats">
+                        <span class="replies-count">
+                            <i class="fas fa-reply"></i>
+                            {{ qa.replies_count }} replies
+                        </span>
+                        {% if qa.user != user %}
+                        <button class="reply-btn" data-question-id="{{ qa.id }}">
+                            <i class="fas fa-reply"></i>
+                            Reply
+                        </button>
+                        {% endif %}
+                        {% if qa.user == user %}
+                        <button class="delete-btn delete-question-btn" data-question-id="{{ qa.id }}" title="Delete Question">
+                            <i class="fas fa-trash"></i>
+                            Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Replies Section -->
+                {% if qa.replies %}
+                <div class="replies-section" id="replies-{{ qa.id }}">
+                    <div class="replies-header">
+                        <h4><i class="fas fa-comments"></i> Replies ({{ qa.replies_count }})</h4>
+                        <button class="toggle-replies-btn" data-target="replies-{{ qa.id }}">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="replies-list" style="display: none;">
+                        {% for reply in qa.replies %}
+                        <div class="reply-item">
+                            <div class="reply-header">
+                                <span class="reply-author">
+                                    <i class="fas fa-user"></i>
+                                    {{ reply.author }}
+                                </span>
+                                <div class="reply-actions">
+                                    <span class="reply-time">{{ reply.created_at|timesince }} ago</span>
+                                    {% if reply.user == user %}
+                                    <button class="delete-btn delete-reply-btn" data-reply-id="{{ reply.id }}" title="Delete Reply">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="reply-content">
+                                <p>{{ reply.reply }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="no-questions">
+                <i class="fas fa-comments"></i>
+                <h3>No questions yet</h3>
+                <p>Be the first to ask a question in the community!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Reply Form Modal -->
+    <div id="reply-modal" class="reply-modal" style="display: none;">
+        <div class="reply-modal-content">
+            <div class="reply-modal-header">
+                <h3><i class="fas fa-reply"></i> Reply to Question</h3>
+                <button class="close-modal" id="close-reply-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="reply-form" class="reply-form" method="POST" action="{% url 'community' %}">
+                {% csrf_token %}
+                <input type="hidden" id="reply-question-id" name="question_id">
+                <div class="form-group">
+                    <label for="reply-text">Your Reply:</label>
+                    <textarea id="reply-text" name="reply" placeholder="Write your reply here..." rows="4" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Post Reply
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancel-reply">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Community Guidelines -->
+    <section class="guidelines-section">
+        <div class="guidelines-card">
+            <h3><i class="fas fa-info-circle"></i> Community Guidelines</h3>
+            <ul class="guidelines-list">
+                <li>Be respectful and helpful to fellow farmers</li>
+                <li>Share accurate and practical farming advice</li>
+                <li>Use simple language that everyone can understand</li>
+                <li>Include your location when asking location-specific questions</li>
+                <li>Report any inappropriate content</li>
+            </ul>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Character count for question input
+const questionInput = document.getElementById('question-input');
+const charCount = document.querySelector('.char-count');
+
+questionInput.addEventListener('input', function() {
+    const length = this.value.length;
+    charCount.textContent = `${length}/500 characters`;
+    
+    if (length > 500) {
+        charCount.style.color = '#e74c3c';
+    } else if (length > 400) {
+        charCount.style.color = '#f39c12';
+    } else {
+        charCount.style.color = '#7f8c8d';
+    }
+});
+
+// Question form submission
+document.getElementById('question-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const question = questionInput.value.trim();
+    
+    if (question && question.length <= 500) {
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+        submitBtn.disabled = true;
+        
+        // Make real API call to backend
+        const csrfToken = getCookie('csrftoken');
+        console.log('CSRF Token:', csrfToken);
+        console.log('Question:', question);
+        
+        fetch('/community/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `question=${encodeURIComponent(question)}`
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data.status === 'success') {
+                // Reset form
+                this.reset();
+                charCount.textContent = '0/500 characters';
+                charCount.style.color = '#7f8c8d';
+                
+                // Show success message
+                showNotification(data.message, 'success');
+                
+                // Reload the page to show the new question
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                // Show error message
+                showNotification(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while posting the question.', 'error');
+        })
+        .finally(() => {
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    }
+});
+
+// Add question to grid
+function addQuestionToGrid(question) {
+    const questionsGrid = document.getElementById('questions-grid');
+    const questionCard = document.createElement('div');
+    questionCard.className = 'question-card new-question';
+    
+    questionCard.innerHTML = `
+        <div class="question-header">
+            <div class="question-meta">
+                <span class="question-author">
+                    <i class="fas fa-user"></i>
+                    You
+                </span>
+                <span class="question-time">Just now</span>
+            </div>
+            <div class="question-actions">
+                <button class="action-btn" title="Like">
+                    <i class="fas fa-thumbs-up"></i>
+                    <span>0</span>
+                </button>
+                <button class="action-btn" title="Share">
+                    <i class="fas fa-share"></i>
+                </button>
+            </div>
+        </div>
+        <div class="question-content">
+            <h3 class="question-title">${question}</h3>
+            <p class="question-answer">Waiting for community response...</p>
+        </div>
+        <div class="question-footer">
+            <div class="tags">
+                <span class="tag">New</span>
+            </div>
+            <button class="reply-btn">
+                <i class="fas fa-reply"></i>
+                Reply
+            </button>
+        </div>
+    `;
+    
+    // Add to top of grid
+    questionsGrid.insertBefore(questionCard, questionsGrid.firstChild);
+    
+    // Add animation
+    setTimeout(() => {
+        questionCard.style.opacity = '1';
+        questionCard.style.transform = 'translateY(0)';
+    }, 100);
+}
+
+
+// Reply button functionality
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.reply-btn')) {
+        const questionId = e.target.closest('.reply-btn').getAttribute('data-question-id');
+        const questionCard = e.target.closest('.question-card');
+        const questionTitle = questionCard.querySelector('.question-title').textContent;
+        
+        // Set the question ID in the hidden input
+        document.getElementById('reply-question-id').value = questionId;
+        
+        // Show the modal
+        document.getElementById('reply-modal').style.display = 'flex';
+        document.getElementById('reply-text').focus();
+    }
+});
+
+// Reply modal functionality
+const replyModal = document.getElementById('reply-modal');
+const closeModal = document.getElementById('close-reply-modal');
+const cancelReply = document.getElementById('cancel-reply');
+const replyForm = document.getElementById('reply-form');
+const replyText = document.getElementById('reply-text');
+
+// Close reply modal
+function closeReplyModal() {
+    replyModal.style.display = 'none';
+    replyText.value = '';
+    document.getElementById('reply-question-id').value = '';
+}
+
+closeModal.addEventListener('click', closeReplyModal);
+cancelReply.addEventListener('click', closeReplyModal);
+
+// Close modal when clicking outside
+replyModal.addEventListener('click', function(e) {
+    if (e.target === replyModal) {
+        closeReplyModal();
+    }
+});
+
+// Handle reply form submission
+replyForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showNotification('Reply posted successfully!', 'success');
+            closeReplyModal();
+            // Reload the page to show the new reply
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showNotification('Error: ' + (data.message || 'Failed to post reply'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error posting reply. Please try again.', 'error');
+    });
+});
+
+// Toggle replies functionality
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.toggle-replies-btn')) {
+        const btn = e.target.closest('.toggle-replies-btn');
+        const targetId = btn.getAttribute('data-target');
+        const repliesList = document.getElementById(targetId).querySelector('.replies-list');
+        const icon = btn.querySelector('i');
+        
+        if (repliesList.style.display === 'none') {
+            repliesList.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+        } else {
+            repliesList.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+        }
+    }
+    
+    // Toggle answer replies (Community Response previews)
+    if (e.target.closest('.replies-count')) {
+        const questionCard = e.target.closest('.question-card');
+        const answerReplies = questionCard.querySelector('.answer-replies');
+        const repliesCount = e.target.closest('.replies-count');
+        
+        if (answerReplies) {
+            if (answerReplies.style.display === 'none') {
+                answerReplies.style.display = 'block';
+            } else {
+                answerReplies.style.display = 'none';
+            }
+        }
+    }
+});
+
+// Show notification
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => {
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateY(0)';
+    }, 100);
+    
+    // Hide notification
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateY(-20px)';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 3000);
+}
+
+// Delete functionality
+document.addEventListener('click', function(e) {
+    // Delete question
+    if (e.target.closest('.delete-question-btn')) {
+        const button = e.target.closest('.delete-question-btn');
+        const questionId = button.getAttribute('data-question-id');
+        
+        if (confirm('Are you sure you want to delete this question? This action cannot be undone.')) {
+            deleteQuestion(questionId);
+        }
+    }
+    
+    // Delete reply
+    if (e.target.closest('.delete-reply-btn')) {
+        const button = e.target.closest('.delete-reply-btn');
+        const replyId = button.getAttribute('data-reply-id');
+        
+        if (confirm('Are you sure you want to delete this reply? This action cannot be undone.')) {
+            deleteReply(replyId);
+        }
+    }
+});
+
+function deleteQuestion(questionId) {
+    fetch(`/community/delete-question/${questionId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // Remove the question card from the DOM
+            const questionCard = document.querySelector(`[data-question-id="${questionId}"]`).closest('.question-card');
+            if (questionCard) {
+                questionCard.remove();
+            }
+            showNotification(data.message, 'success');
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while deleting the question.', 'error');
+    });
+}
+
+function deleteReply(replyId) {
+    fetch(`/community/delete-reply/${replyId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // Remove the reply item from the DOM
+            const replyItem = document.querySelector(`[data-reply-id="${replyId}"]`).closest('.reply-item');
+            if (replyItem) {
+                replyItem.remove();
+                
+                // Update reply count after a short delay to ensure DOM is updated
+                setTimeout(() => {
+                    updateReplyCount();
+                }, 100);
+            }
+            showNotification(data.message, 'success');
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while deleting the reply.', 'error');
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function updateReplyCount() {
+    console.log('Updating reply counts...');
+    // Find all question cards and update their reply counts
+    const questionCards = document.querySelectorAll('.question-card');
+    console.log('Found', questionCards.length, 'question cards');
+    
+    questionCards.forEach((questionCard, index) => {
+        // Count remaining replies in this question
+        const remainingReplies = questionCard.querySelectorAll('.reply-item').length;
+        console.log(`Question ${index + 1}: ${remainingReplies} replies remaining`);
+        
+        // Update reply count in question footer
+        const repliesCountSpan = questionCard.querySelector('.replies-count');
+        if (repliesCountSpan) {
+            const icon = repliesCountSpan.querySelector('i');
+            if (icon) {
+                repliesCountSpan.innerHTML = '';
+                repliesCountSpan.appendChild(icon);
+                repliesCountSpan.appendChild(document.createTextNode(` ${remainingReplies} replies`));
+            }
+        }
+        
+        // Update reply count in replies header
+        const repliesHeader = questionCard.querySelector('.replies-header h4');
+        if (repliesHeader) {
+            repliesHeader.innerHTML = `<i class="fas fa-comments"></i> Replies (${remainingReplies})`;
+        }
+        
+        // Handle empty state
+        if (remainingReplies === 0) {
+            // Hide the replies section
+            const repliesSection = questionCard.querySelector('.replies-section');
+            if (repliesSection) {
+                repliesSection.style.display = 'none';
+            }
+            
+            // Update the question answer section to show "No answer yet"
+            const questionAnswer = questionCard.querySelector('.question-answer');
+            if (questionAnswer) {
+                questionAnswer.innerHTML = '<p class="question-answer">No answer yet</p>';
+            }
+        } else {
+            // Show the replies section if there are replies
+            const repliesSection = questionCard.querySelector('.replies-section');
+            if (repliesSection) {
+                repliesSection.style.display = 'block';
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
