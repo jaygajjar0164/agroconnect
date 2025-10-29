@@ -211,7 +211,53 @@ def get_mock_forecast_data():
 def get_ai_response(message, language='english'):
     """Get AI response using Google's Generative AI API"""
     try:
-        api_key = "AIzaSyDsuJeOuz9owuqlBf15Jbz1G4Hd1gBjkrA"
+        api_key = "AIzaSyCq4BekDVH9wBNyuxqw9JxiKWPeoGHiAQ8"
+        
+        # Check for basic greetings first
+        basic_greetings = {
+            'english': ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening', 'how are you', 'what\'s up'],
+            'hindi': ['नमस्ते', 'नमस्कार', 'हैलो', 'हाय', 'कैसे हैं', 'क्या हाल है'],
+            'gujarati': ['નમસ્તે', 'હેલો', 'હાય', 'કેમ છો', 'કેવી રીતે છો']
+        }
+        
+        message_lower = message.lower().strip()
+        current_greetings = basic_greetings.get(language, basic_greetings['english'])
+        
+        # Check if it's a basic greeting
+        if any(greeting in message_lower for greeting in current_greetings):
+            greeting_responses = {
+                'english': "Hello! I'm your farming assistant. How can I help you with farming questions today?",
+                'hindi': "नमस्ते! मैं आपका कृषि सहायक हूं। आज मैं आपकी कृषि संबंधी कैसे मदद कर सकता हूं?",
+                'gujarati': "નમસ્તે! હું તમારો ખેતી સહાયક છું. આજે હું તમારી ખેતી સંબંધિત કેવી રીતે મદદ કરી શકું?"
+            }
+            return greeting_responses.get(language, greeting_responses['english'])
+        
+        # Check for other basic questions
+        basic_questions = {
+            'english': {
+                'what can you do': "I help with farming advice, crop selection, disease detection, pest control, soil health, and harvest timing. What do you need help with?",
+                'how are you': "I'm doing well, thank you! Ready to help with your farming questions. What can I assist you with today?",
+                'thank you': "You're welcome! Feel free to ask more farming questions anytime.",
+                'bye': "Goodbye! Happy farming and feel free to return anytime for more advice!"
+            },
+            'hindi': {
+                'आप क्या कर सकते हैं': "मैं कृषि सलाह, फसल चयन, रोग पहचान, कीट नियंत्रण, मिट्टी स्वास्थ्य और फसल समय में मदद करता हूं। आपको किस चीज में मदद चाहिए?",
+                'आप कैसे हैं': "मैं ठीक हूं, धन्यवाद! आपके कृषि प्रश्नों में मदद के लिए तैयार हूं। आज मैं आपकी कैसे सहायता कर सकता हूं?",
+                'धन्यवाद': "आपका स्वागत है! कभी भी अधिक कृषि प्रश्न पूछने के लिए स्वतंत्र महसूस करें।",
+                'अलविदा': "अलविदा! खुशी से खेती करें और अधिक सलाह के लिए कभी भी वापस आएं!"
+            },
+            'gujarati': {
+                'તમે શું કરી શકો છો': "હું ખેતી સલાહ, પાક પસંદગી, રોગ ઓળખ, કીટ નિયંત્રણ, માટી સ્વાસ્થ્ય અને પાક સમયમાં મદદ કરું છું. તમને શેમાં મદદ જોઈએ છે?",
+                'તમે કેમ છો': "હું સારું છું, આભાર! તમારા ખેતી પ્રશ્નોમાં મદદ કરવા માટે તૈયાર છું. આજે હું તમારી કેવી રીતે સહાયતા કરી શકું?",
+                'આભાર': "તમારું સ્વાગત છે! વધુ ખેતી પ્રશ્નો પૂછવા માટે કોઈપણ સમયે મફત અનુભવો.",
+                'આવજો': "આવજો! ખુશીથી ખેતી કરો અને વધુ સલાહ માટે કોઈપણ સમયે પાછા આવો!"
+            }
+        }
+        
+        current_basic_questions = basic_questions.get(language, basic_questions['english'])
+        for question, response in current_basic_questions.items():
+            if question in message_lower:
+                return response
         
         # Enhanced prompt for better farming advice with language support
         language_instructions = {
@@ -220,19 +266,21 @@ def get_ai_response(message, language='english'):
             'gujarati': "Respond in Gujarati (ગુજરાતી). Use Gujarati script."
         }
         
-        prompt = f"""You are an expert agricultural consultant with years of experience in farming, crop management, soil science, pest control, and agricultural best practices. 
+        prompt = f"""You are an expert agricultural consultant. 
 
 IMPORTANT: {language_instructions.get(language, language_instructions['english'])}
 
-Provide detailed, practical, and actionable advice for this farming question: {message}
+CRITICAL: Keep your response SHORT and CONCISE - maximum 100 words. Be direct and practical.
 
-Include:
-- Specific recommendations based on current agricultural practices
-- Practical steps the farmer can take
-- Relevant information about timing, conditions, and methods
-- Safety considerations if applicable
+Answer this farming question: {message}
 
-Keep the response helpful, accurate, and focused on practical farming solutions."""
+Provide:
+- Brief, actionable advice
+- Key points only
+- Practical steps
+- Keep it under 100 words
+
+Focus on essential farming solutions only."""
         
         # Use Google's Generative AI API
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
@@ -351,7 +399,7 @@ def analyze_plant_disease(image_file, language='english'):
         image_base64 = base64.b64encode(image_data).decode('utf-8')
         
         # Use Google AI for disease detection with retry
-        api_key = "AIzaSyDsuJeOuz9owuqlBf15Jbz1G4Hd1gBjkrA"
+        api_key = "AIzaSyCq4BekDVH9wBNyuxqw9JxiKWPeoGHiAQ8"
         
         # Enhanced prompt for disease detection
         language_instructions = {
@@ -360,21 +408,21 @@ def analyze_plant_disease(image_file, language='english'):
             'gujarati': "Respond in Gujarati (ગુજરાતી). Use Gujarati script."
         }
         
-        prompt = f"""You are an expert plant pathologist and agricultural disease specialist. Analyze this plant image for disease detection.
+        prompt = f"""You are an expert plant pathologist. Analyze this plant image for disease detection.
 
 IMPORTANT: {language_instructions.get(language, language_instructions['english'])}
 
-Please provide:
-1. Disease identification (if any disease is present)
-2. Symptoms observed in the image
-3. Possible causes of the disease
-4. Treatment recommendations
-5. Prevention measures
-6. Severity assessment (mild/moderate/severe)
+CRITICAL: Keep your response SHORT and CONCISE - maximum 100 words. Be direct and practical.
 
-If the plant appears healthy, mention that and provide general plant health tips.
+Provide:
+1. Disease identification (if any)
+2. Key symptoms
+3. Quick treatment
+4. Prevention tip
 
-Be specific and practical in your recommendations."""
+If healthy, mention that briefly.
+
+Keep response under 100 words - focus on essential information only."""
 
         # Retry mechanism for API calls
         max_retries = 3
@@ -465,104 +513,11 @@ Be specific and practical in your recommendations."""
 def get_quota_exceeded_response(language='english'):
     """Enhanced response when API quota is exceeded"""
     quota_responses = {
-        'english': """⚠️ **API Quota Exceeded - Enhanced Analysis Available**
-
-I've reached the daily limit for AI image analysis, but I can still help you with plant disease identification! Here's what I can provide:
-
-🔍 **Visual Disease Identification Guide:**
-• **Leaf Spots**: Circular or irregular brown/black spots
-• **Powdery Mildew**: White powdery coating on leaves
-• **Rust**: Orange/yellow pustules on undersides of leaves
-• **Blight**: Rapid wilting and browning of plant tissue
-• **Root Rot**: Yellowing leaves, stunted growth, mushy roots
-
-🛠️ **Immediate Action Steps:**
-1. **Isolate** the affected plant
-2. **Remove** diseased parts with clean tools
-3. **Improve** air circulation around the plant
-4. **Adjust** watering - avoid overwatering
-5. **Apply** neem oil or copper fungicide
-
-💡 **Prevention Strategies:**
-• Water at soil level, not on leaves
-• Ensure proper drainage
-• Use disease-resistant varieties
-• Maintain good plant spacing
-• Regular inspection and early intervention
-
-📞 **When to Seek Professional Help:**
-• Disease spreads rapidly
-• Multiple plants affected
-• Symptoms worsen despite treatment
-• Unusual or severe symptoms
-
-**Try again tomorrow for AI-powered analysis, or describe the symptoms you see for specific advice!**""",
+        'english': """Daily AI limit reached. Common diseases: leaf spots, powdery mildew, rust, blight, root rot. Quick fixes: isolate plant, remove diseased parts, improve air flow, adjust watering, apply neem oil. Try again tomorrow.""",
         
-        'hindi': """⚠️ **API कोटा समाप्त - उन्नत विश्लेषण उपलब्ध**
-
-मैंने AI छवि विश्लेषण की दैनिक सीमा पार कर ली है, लेकिन मैं अभी भी पौधे रोग पहचान में आपकी मदद कर सकता हूं! यहां मैं क्या प्रदान कर सकता हूं:
-
-🔍 **दृश्य रोग पहचान गाइड:**
-• **पत्ती धब्बे**: गोलाकार या अनियमित भूरे/काले धब्बे
-• **पाउडरी मिल्ड्यू**: पत्तियों पर सफेद पाउडर जैसी परत
-• **रस्ट**: पत्तियों के नीचे नारंगी/पीले फोड़े
-• **ब्लाइट**: पौधे के ऊतक का तेजी से मुरझाना और भूरा होना
-• **रूट रॉट**: पत्तियों का पीला होना, विकास में रुकावट, गीले जड़ें
-
-🛠️ **तत्काल कार्रवाई चरण:**
-1. **अलग करें** प्रभावित पौधे को
-2. **हटाएं** रोगग्रस्त भागों को साफ उपकरणों से
-3. **सुधारें** पौधे के आसपास हवा का संचार
-4. **समायोजित करें** पानी देना - अधिक पानी से बचें
-5. **लगाएं** नीम तेल या कॉपर फंगीसाइड
-
-💡 **रोकथाम रणनीतियां:**
-• पत्तियों पर नहीं, मिट्टी के स्तर पर पानी दें
-• उचित जल निकासी सुनिश्चित करें
-• रोग प्रतिरोधी किस्में उपयोग करें
-• अच्छा पौधे का अंतर बनाए रखें
-• नियमित निरीक्षण और शीघ्र हस्तक्षेप
-
-📞 **पेशेवर सहायता कब लें:**
-• रोग तेजी से फैलता है
-• कई पौधे प्रभावित हों
-• उपचार के बावजूद लक्षण बिगड़ते हैं
-• असामान्य या गंभीर लक्षण
-
-**कल AI-संचालित विश्लेषण के लिए फिर से कोशिश करें, या आप जो लक्षण देखते हैं उनका वर्णन करें!**""",
+        'hindi': """दैनिक AI सीमा पूरी। सामान्य रोग: पत्ती धब्बे, पाउडरी मिल्ड्यू, रस्ट, ब्लाइट, रूट रॉट। त्वरित समाधान: पौधा अलग करें, रोगग्रस्त भाग हटाएं, हवा बढ़ाएं, पानी समायोजित करें, नीम तेल लगाएं। कल फिर कोशिश करें।""",
         
-        'gujarati': """⚠️ **API કોટા વધી ગયો - વિસ્તૃત વિશ્લેષણ ઉપલબ્ધ**
-
-મેં AI છબી વિશ્લેષણની દૈનિક મર્યાદા પાર કરી છે, પરંતુ હું હજુ પણ છોડ રોગ ઓળખમાં તમારી મદદ કરી શકું છું! અહીં હું શું પ્રદાન કરી શકું છું:
-
-🔍 **દૃશ્ય રોગ ઓળખ માર્ગદર્શિકા:**
-• **પાંદડા ડાઘ**: ગોળાકાર અથવા અનિયમિત ભૂરા/કાળા ડાઘ
-• **પાઉડરી મિલ્ડ્યુ**: પાંદડાઓ પર સફેદ પાઉડર જેવું લેપ
-• **રસ્ટ**: પાંદડાઓના નીચે નારંગી/પીળા ફોડા
-• **બ્લાઇટ**: છોડના પેશીનું ઝડપથી મુરઝાવું અને ભૂરું થવું
-• **રૂટ રોટ**: પાંદડાઓનું પીળું થવું, વિકાસમાં અટકાવ, ગીલા મૂળ
-
-🛠️ **તાત્કાલિક ક્રિયા પગલાં:**
-1. **અલગ કરો** અસરગ્રસ્ત છોડને
-2. **દૂર કરો** રોગગ્રસ્ત ભાગોને સ્વચ્છ સાધનો સાથે
-3. **સુધારો** છોડની આસપાસ હવાનું પ્રવાહ
-4. **સમાયોજિત કરો** પાણી આપવું - વધુ પાણી આપવાથી બચો
-5. **લગાવો** નીમ તેલ અથવા કોપર ફંગાઇસાઇડ
-
-💡 **રોકથામ વ્યૂહરચના:**
-• પાંદડાઓ પર નહીં, માટીના સ્તરે પાણી આપો
-• યોગ્ય જલ નિકાસીની ખાતરી કરો
-• રોગ પ્રતિરોધક જાતોનો ઉપયોગ કરો
-• સારું છોડનું અંતર જાળવો
-• નિયમિત નિરીક્ષણ અને શીઘ્ર હસ્તક્ષેપ
-
-📞 **વ્યાવસાયિક સહાય ક્યારે લો:**
-• રોગ ઝડપથી ફેલાય છે
-• ઘણા છોડ અસરગ્રસ્ત હોય
-• સારવાર છતાં લક્ષણો વધુ ખરાબ થાય
-• અસામાન્ય અથવા ગંભીર લક્ષણો
-
-**કાલે AI-સંચાલિત વિશ્લેષણ માટે ફરી પ્રયાસ કરો, અથવા તમે જે લક્ષણો જોયા છે તેનું વર્ણન કરો!**"""
+        'gujarati': """દૈનિક AI મર્યાદા પૂરી. સામાન્ય રોગ: પાંદડા ડાઘ, પાઉડરી મિલ્ડ્યુ, રસ્ટ, બ્લાઇટ, રૂટ રોટ. ઝડપી ઉકેલ: છોડ અલગ કરો, રોગગ્રસ્ત ભાગો દૂર કરો, હવા વધારો, પાણી સમાયોજિત કરો, નીમ તેલ લગાવો. કાલે ફરી પ્રયાસ કરો।"""
     }
     
     return quota_responses.get(language, quota_responses['english'])
@@ -570,80 +525,11 @@ I've reached the daily limit for AI image analysis, but I can still help you wit
 def get_fallback_disease_response(language='english'):
     """Fallback response when AI service is unavailable"""
     fallback_responses = {
-        'english': """I'm currently unable to analyze the image due to high service demand. However, here are some general plant disease identification tips:
-
-🔍 **Common Plant Disease Symptoms:**
-• Yellowing or browning leaves
-• Spots or lesions on leaves/stems
-• Wilting or drooping
-• Stunted growth
-• Abnormal leaf drop
-
-🛠️ **General Treatment Steps:**
-1. Remove affected plant parts
-2. Improve air circulation
-3. Adjust watering schedule
-4. Apply appropriate fungicide if needed
-5. Ensure proper soil drainage
-
-💡 **Prevention Tips:**
-• Water at soil level, not on leaves
-• Provide adequate spacing between plants
-• Use disease-resistant varieties
-• Maintain proper soil pH
-• Regular inspection and early intervention
-
-Please try uploading the image again in a few minutes, or describe the symptoms you see for more specific advice.""",
+        'english': """Service temporarily unavailable. Common symptoms: yellowing leaves, spots, wilting. Quick fixes: remove affected parts, improve air flow, adjust watering. Try again in a few minutes.""",
         
-        'hindi': """मैं वर्तमान में उच्च सेवा मांग के कारण छवि का विश्लेषण नहीं कर सकता। हालांकि, यहां कुछ सामान्य पौधे रोग पहचान सुझाव हैं:
-
-🔍 **सामान्य पौधे रोग लक्षण:**
-• पत्तियों का पीला या भूरा होना
-• पत्तियों/तनों पर धब्बे या घाव
-• मुरझाना या झुकना
-• विकास में रुकावट
-• असामान्य पत्ती गिरना
-
-🛠️ **सामान्य उपचार चरण:**
-1. प्रभावित पौधे के हिस्से हटाएं
-2. हवा के संचार में सुधार करें
-3. पानी देने का समय समायोजित करें
-4. आवश्यकता हो तो उपयुक्त फंगीसाइड लगाएं
-5. उचित मिट्टी जल निकासी सुनिश्चित करें
-
-💡 **रोकथाम सुझाव:**
-• पत्तियों पर नहीं, मिट्टी के स्तर पर पानी दें
-• पौधों के बीच पर्याप्त दूरी रखें
-• रोग प्रतिरोधी किस्में उपयोग करें
-• उचित मिट्टी pH बनाए रखें
-• नियमित निरीक्षण और शीघ्र हस्तक्षेप
-
-कृपया कुछ मिनट बाद छवि फिर से अपलोड करने का प्रयास करें, या आप जो लक्षण देखते हैं उनका वर्णन करें।""",
+        'hindi': """सेवा अस्थायी रूप से अनुपलब्ध। सामान्य लक्षण: पीली पत्तियां, धब्बे, मुरझाना। त्वरित समाधान: प्रभावित भाग हटाएं, हवा बढ़ाएं, पानी समायोजित करें। कुछ मिनट में फिर कोशिश करें।""",
         
-        'gujarati': """હું હાલમાં ઉચ્ચ સેવા માંગના કારણે છબીનું વિશ્લેષણ કરી શકતો નથી. જોકે, અહીં કેટલાક સામાન્ય છોડ રોગ ઓળખ સૂચનો છે:
-
-🔍 **સામાન્ય છોડ રોગ લક્ષણો:**
-• પાંદડાઓનું પીળું અથવા ભૂરું થવું
-• પાંદડાઓ/દાંડા પર ડાઘ અથવા ઘા
-• મુરઝાવું અથવા ઝૂકવું
-• વિકાસમાં અટકાવ
-• અસામાન્ય પાંદડા પડવા
-
-🛠️ **સામાન્ય સારવારના પગલાં:**
-1. અસરગ્રસ્ત છોડના ભાગો દૂર કરો
-2. હવાના પ્રવાહમાં સુધારો કરો
-3. પાણી આપવાનો સમય સમાયોજિત કરો
-4. જરૂર હોય તો યોગ્ય ફંગાઇસાઇડ લગાવો
-5. યોગ્ય માટીની જલ નિકાસીની ખાતરી કરો
-
-💡 **રોકથામ સૂચનો:**
-• પાંદડાઓ પર નહીં, માટીના સ્તરે પાણી આપો
-• છોડ વચ્ચે પર્યાપ્ત અંતર રાખો
-• રોગ પ્રતિરોધક જાતોનો ઉપયોગ કરો
-• યોગ્ય માટી pH જાળવો
-• નિયમિત નિરીક્ષણ અને શીઘ્ર હસ્તક્ષેપ
-
-કૃપા કરીને કેટલીક મિનિટો પછી છબી ફરીથી અપલોડ કરવાનો પ્રયાસ કરો, અથવા તમે જે લક્ષણો જુઓ છો તેનું વર્ણન કરો।"""
+        'gujarati': """સેવા અસ્થાયી રૂપે અનુપલબ્ધ. સામાન્ય લક્ષણો: પીળા પાંદડા, ડાઘ, મુરઝાવું. ઝડપી ઉકેલ: અસરગ્રસ્ત ભાગો દૂર કરો, હવા વધારો, પાણી સમાયોજિત કરો. કેટલીક મિનિટમાં ફરી પ્રયાસ કરો।"""
     }
     
     return fallback_responses.get(language, fallback_responses['english'])

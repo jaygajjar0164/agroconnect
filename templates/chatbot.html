@@ -411,46 +411,15 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         const selectedLanguage = this.dataset.lang;
         
-        // Store the selected language in localStorage
-        localStorage.setItem('selectedLanguage', selectedLanguage);
-        
-        // Refresh the page to load content in the new language
-        window.location.reload();
-    });
-});
-
-// Load saved language on page load
-document.addEventListener('DOMContentLoaded', function() {
-    // Always set English as default language
-    currentLanguage = 'english';
-    localStorage.setItem('selectedLanguage', 'english');
-    
-    // Update welcome message for current language
-    updateWelcomeMessage(currentLanguage);
-    
-    // Always set English button as active
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    const englishBtn = document.querySelector(`[data-lang="english"]`);
-    if (englishBtn) {
-        englishBtn.classList.add('active');
-    }
-    
-    // Update hidden input to English
-    document.getElementById('current-language').value = 'english';
-    
-    const savedLanguage = localStorage.getItem('selectedLanguage');
-    if (savedLanguage && savedLanguage !== currentLanguage) {
-        currentLanguage = savedLanguage;
+        // Update current language without persisting it
+        currentLanguage = selectedLanguage;
         
         // Update active language button
         document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-        const activeBtn = document.querySelector(`[data-lang="${currentLanguage}"]`);
-        if (activeBtn) {
-            activeBtn.classList.add('active');
-        }
+        this.classList.add('active');
         
         // Update hidden input
-        document.getElementById('current-language').value = currentLanguage;
+        document.getElementById('current-language').value = selectedLanguage;
         
         // Update placeholder text based on language
         const placeholder = {
@@ -458,7 +427,7 @@ document.addEventListener('DOMContentLoaded', function() {
             'hindi': 'अपना प्रश्न यहाँ टाइप करें...',
             'gujarati': 'તમારો પ્રશ્ન અહીં ટાઇપ કરો...'
         };
-        document.getElementById('message-input').placeholder = placeholder[currentLanguage];
+        document.getElementById('message-input').placeholder = placeholder[selectedLanguage];
         
         // Update quick questions title
         const titleText = {
@@ -466,28 +435,62 @@ document.addEventListener('DOMContentLoaded', function() {
             'hindi': 'त्वरित प्रश्न:',
             'gujarati': 'ઝડપી પ્રશ્નો:'
         };
-        document.getElementById('quick-questions-title').textContent = titleText[currentLanguage];
+        document.getElementById('quick-questions-title').textContent = titleText[selectedLanguage];
         
         // Update all language-dependent elements
-        updateWelcomeMessage(currentLanguage);
-        updateQuickQuestionsLanguage(currentLanguage);
-        updateAIStatusLanguage(currentLanguage);
-        updateDiseaseDetectionLanguage(currentLanguage);
-    } else {
-        // Set default English values when no saved language
-        document.getElementById('message-input').placeholder = 'Type your question here...';
-        document.getElementById('quick-questions-title').textContent = 'Quick Questions:';
+        updateWelcomeMessage(selectedLanguage);
+        updateQuickQuestionsLanguage(selectedLanguage);
+        updateAIStatusLanguage(selectedLanguage);
+        updateDiseaseDetectionLanguage(selectedLanguage);
         
-        // Update all language-dependent elements to English
-        updateWelcomeMessage('english');
-        updateQuickQuestionsLanguage('english');
-        updateAIStatusLanguage('english');
-        updateDiseaseDetectionLanguage('english');
-        
-        // Reinitialize voice recognition with new language
+        // Update voice recognition language
         if (voiceRecognition) {
-            voiceRecognition.lang = getLanguageCode(currentLanguage);
+            voiceRecognition.lang = getLanguageCode(selectedLanguage);
         }
+    });
+});
+
+// Load saved language on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Always start with English when visiting the chatbot page
+    currentLanguage = 'english';
+    localStorage.setItem('selectedLanguage', 'english');
+    
+    // Update active language button
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.querySelector(`[data-lang="${currentLanguage}"]`);
+    if (activeBtn) {
+        activeBtn.classList.add('active');
+    }
+    
+    // Update hidden input
+    document.getElementById('current-language').value = currentLanguage;
+    
+    // Update placeholder text based on language
+    const placeholder = {
+        'english': 'Type your question here...',
+        'hindi': 'अपना प्रश्न यहाँ टाइप करें...',
+        'gujarati': 'તમારો પ્રશ્ન અહીં ટાઇપ કરો...'
+    };
+    document.getElementById('message-input').placeholder = placeholder[currentLanguage];
+    
+    // Update quick questions title
+    const titleText = {
+        'english': 'Quick Questions:',
+        'hindi': 'त्वरित प्रश्न:',
+        'gujarati': 'ઝડપી પ્રશ્નો:'
+    };
+    document.getElementById('quick-questions-title').textContent = titleText[currentLanguage];
+    
+    // Update all language-dependent elements
+    updateWelcomeMessage(currentLanguage);
+    updateQuickQuestionsLanguage(currentLanguage);
+    updateAIStatusLanguage(currentLanguage);
+    updateDiseaseDetectionLanguage(currentLanguage);
+    
+    // Reinitialize voice recognition with current language
+    if (voiceRecognition) {
+        voiceRecognition.lang = getLanguageCode(currentLanguage);
     }
 });
 
